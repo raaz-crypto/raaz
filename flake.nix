@@ -11,12 +11,14 @@
     flake-utils.lib.eachDefaultSystem (system:
       let pkgs = nixpkgs.legacyPackages.${system};
           compiler = pkgs.haskell.compiler.ghcHEAD;
+          cabal    = pkgs.haskellPackages.cabal-install;
        in
         {
           devShell = pkgs.mkShell {
             buildInputs = [ pkgs.editorconfig-checker
                             pkgs.zlib
                             compiler
+                            cabal
                           ];
           };
         }

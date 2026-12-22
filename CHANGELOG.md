@@ -7,6 +7,10 @@
   - [ ] Key Exchange     (via X25519)
   - [ ] Signature scheme (via ED25519)
 
+## [0.3.13] - Dec 22, 2026
+
+Release to work with updated option parser and quickcheck
+
 ## [0.3.12] - Aug 20, 2026
 
 Release that supports ghc-9.14 (base 4.22)
@@ -230,4 +234,5 @@ This release comes with very little changes.
 [0.3.10]: <http://github.com/raaz-crypto/raaz/releases/tag/v0.3.10>
 [0.3.11]: <http://github.com/raaz-crypto/raaz/releases/tag/v0.3.11>
 [0.3.12]: <http://github.com/raaz-crypto/raaz/releases/tag/v0.3.12>
+[0.3.13]: <http://github.com/raaz-crypto/raaz/releases/tag/v0.3.13>
 [raaz]:  <http://github.com/raaz-crypto/raaz/>

@@ -629,7 +629,7 @@ executable raaz
                , Command.Info
                , Command.Checksum
                , Usage
-  build-depends: optparse-applicative >= 0.13.0.0 && < 0.19
+  build-depends: optparse-applicative >= 0.13.0.0 && < 0.20
                , core
                , raaz
 
@@ -638,7 +638,7 @@ common test-defaults
   import: defaults
   build-depends: core
                , HUnit                          >= 1.2  && < 1.7
-               , QuickCheck                     >= 2.4  && < 2.16
+               , QuickCheck                     >= 2.4  && < 2.20
                , hspec                          >= 2.10.6 && < 2.12
 
 library test-core
