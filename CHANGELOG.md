@@ -1,5 +1,9 @@
 # Change log for [raaz].
 
+## [0.3.13] - Dec 22, 2026
+
+Release to work with updated option parser and quickcheck
+
 ## [0.3.12] - Aug 20, 2026
 
 Release that supports ghc-9.14 (base 4.22)
