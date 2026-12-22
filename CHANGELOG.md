@@ -227,4 +227,5 @@ This release comes with very little changes.
 [0.3.10]: <http://github.com/raaz-crypto/raaz/releases/tag/v0.3.10>
 [0.3.11]: <http://github.com/raaz-crypto/raaz/releases/tag/v0.3.11>
 [0.3.12]: <http://github.com/raaz-crypto/raaz/releases/tag/v0.3.12>
+[0.3.13]: <http://github.com/raaz-crypto/raaz/releases/tag/v0.3.13>
 [raaz]:  <http://github.com/raaz-crypto/raaz/>
