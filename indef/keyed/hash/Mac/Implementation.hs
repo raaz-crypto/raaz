@@ -115,6 +115,12 @@ instance Memory Internals where
 instance Initialisable Internals (Key (Keyed Base.Prim)) where
   initialise hKey imem
     = do initialise hash0 $ hashInternals imem
+         -- The buffer is not zeroed on allocation and for an empty
+         -- key padWrite writes nothing at all, so without this memset
+         -- the mac for an empty key would be computed over whatever
+         -- was left in the buffer (nondeterministic and leaks the
+         -- previous contents of that memory into the tag).
+         B.memsetBuffer 0 $ keyBuffer imem
          writeKeyIntoBuffer $ keyBuffer imem
          initialise True $ atStart imem
            where kbs        = trim hKey
