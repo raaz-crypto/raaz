@@ -33,6 +33,15 @@ spec = do
     prop "unsafeFromByteString . toByteString = id" $ \ (x :: Base16) ->
       unsafeFromByteString (toByteString x) `shouldBe` x
 
+    -- the unused low bits of the last quantum must be zero, otherwise
+    -- "AR==" and "AQ==" would both decode to the same byte.
+    it "rejects non canonical trailing bits" $
+      fromByteString ("AR==" :: ByteString) `shouldBe` (Nothing :: Maybe Base64)
+
+    it "accepts canonical encodings" $
+      fmap toByteString (fromByteString ("AQ==" :: ByteString))
+        `shouldBe` Just ("AQ==" :: ByteString)
+
     describe "examples" $ do
       "pleasure." `shouldEncodeTo` ("cGxlYXN1cmUu" :: Base64)
       "leasure."  `shouldEncodeTo` ("bGVhc3VyZS4=" :: Base64)
