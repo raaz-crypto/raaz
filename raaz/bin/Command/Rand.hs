@@ -7,6 +7,7 @@ module Command.Rand ( rand ) where
 
 
 import Options.Applicative
+import Control.Monad           ( when )
 import Raaz.Core
 import Raaz.Random
 import Raaz.Random.Internal
@@ -75,7 +76,9 @@ infiniteRand buf = withRandomState goForEver
 finiteRand :: BYTES Int
            -> Ptr Word8
            -> IO ()
-finiteRand n buf = withRandomState goFinite
+finiteRand n buf
+  | n < 0      = fail "number of bytes should not be negative"
+  | otherwise  = withRandomState goFinite
   where goFinite rstate = go n
           where go m | m >= bufSize = do emitRand bufSize buf rstate ; go (m - bufSize)
                      | otherwise    =    emitRand m buf rstate
@@ -88,7 +91,11 @@ emitEntropy :: BYTES Int
             -> Ptr Word8
             -> IO ()
 emitEntropy m ptr = do
-  void $ fillSystemEntropy m ptr
+  got <- fillSystemEntropy m ptr
+  -- the entropy source may return fewer bytes than asked for; in
+  -- that case the rest of the buffer is uninitialised and printing
+  -- it would leak whatever was in that memory as if it were random.
+  when (got /= m) $ fail "could not read enough bytes from the system entropy source"
   hPutBuf stdout ptr $ fromIntegral m
 
 
@@ -100,6 +107,8 @@ infiniteEntropy buf = go
 finiteEntropy:: BYTES Int
              -> Ptr Word8
              -> IO ()
-finiteEntropy n buf = go n
+finiteEntropy n buf
+  | n < 0      = fail "number of bytes should not be negative"
+  | otherwise  = go n
   where go m | m >= bufSize = do emitEntropy bufSize buf ; go (m - bufSize)
              | otherwise    =    emitEntropy m buf
