@@ -28,11 +28,24 @@ instance Encodable Base64 where
   fromByteString bs
     | B.null bs                = Just $ Base64 B.empty
     | B.length bs `rem` 4 /= 0 = Nothing
-    | okeyPad                  = Just $ Base64 $ unsafeFromB64 bs
-    | otherwise                = Nothing
+    | not okeyPad              = Nothing
+    | not canonical            = Nothing
+    | otherwise                = Just $ Base64 $ unsafeFromB64 bs
     where padPart     = C8.dropWhile isB64Char bs
           okeyPad     = padPart == C8.empty || padPart == C8.singleton '=' || padPart == C8.pack "=="
           isB64Char c = isAlpha c || isDigit c || c == '+' || c == '/'
+          -- The unused low bits of the last quantum must be zero.
+          -- Otherwise two different strings decode to the same byte,
+          -- for example "AR==" and "AQ==" both decode to 0x01, which
+          -- is a malleability problem wherever the encoded string
+          -- itself is compared or signed.
+          canonical
+            | padPart == C8.pack "=="
+                = bot2 (unB64 $ unsafeIndex bs (B.length bs - 3)) == 0
+            | padPart == C8.singleton '='
+                = bot2 (unB64 $ unsafeIndex bs (B.length bs - 2)) == 0
+            | otherwise
+                = True
 
 
   unsafeFromByteString bs | B.null bs = Base64 B.empty
@@ -44,7 +57,9 @@ instance Show Base64 where
 
 -- | Ignores spaces and newlines.
 instance IsString Base64 where
-  fromString = unsafeFromByteString . C8.filter (not . isSpace) . fromString
+  fromString s = case fromByteString (C8.filter (not . isSpace) s) of
+                   Just b  -> b
+                   Nothing -> error "invalid base64 string"
 
 instance Format Base64 where
   encodeByteString = Base64
@@ -150,7 +165,9 @@ merg2 a b = (unB64 a `shiftL` 6) .|. unB64 b
 
 
 unsafeFromB64 :: ByteString -> ByteString
-unsafeFromB64 bs = fst (B.unfoldrN (3*n) gen 0) <> unPad
+unsafeFromB64 bs
+  | B.length bs < 4 = error "base64: input shorter than one quantum"
+  | otherwise       = fst (B.unfoldrN (3*n) gen 0) <> unPad
   where n         = B.length bs `quot` 4 - 1
         gen i     = Just (byte i, i + 1)
         at blk i  = unsafeIndex bs $ 4 * blk + i
